@@ -2,6 +2,8 @@ import { JavaScriptParser } from '@ibyar/expressions';
 
 const source = `
 
+import { names } from "module-name";
+
 import { names } from "module-name" with {};
 import { names } from "module-name" with { key: "data" };
 import { names } from "module-name" with { key: "data", key2: "data2" };
