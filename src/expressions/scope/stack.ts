@@ -398,12 +398,16 @@ export class ModuleScopeResolver implements ModuleScopeResolver {
 			const javascriptSource = this.provider[source];
 			if (javascriptSource || javascriptSource == '') {
 				// module exists
-				const moduleProgram = JavaScriptParser.parse(javascriptSource, { mode: LanguageMode.Strict });
+				const moduleProgram = JavaScriptParser.parse(javascriptSource, {
+					...(this.config ?? {}),
+					mode: LanguageMode.Strict,
+				});
 				const stack = new Stack(this.globalStack, this, source);
 				// register with absoluteUrl
-				this.register(source, stack.getModule()!);
+				const webScope = stack.getModule()!;
+				this.register(source, webScope);
 				moduleProgram.get(stack);
-				return stack.getModule()!;
+				return webScope;
 			}
 			throw new Error(`Can't find module scope`);
 		}
@@ -421,7 +425,7 @@ export class ModuleScopeResolver implements ModuleScopeResolver {
 			throw new Error(`Error: Import External Module is not allowed.`);
 		}
 		const webScope = new WebModuleScope(source, importCallOptions);
-		this.modules.push([source, webScope]);
+		this.register(source, webScope);
 		return webScope;
 	}
 	protected readonly isValidHTTPUrl = (string: string) => {
